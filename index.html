@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text Case Converter</title>
+<style>body{font-family:system-ui,Arial,sans-serif;background:#f5f3ff;color:#231;margin:0;display:grid;place-items:center;min-height:100vh;padding:20px;box-sizing:border-box}main{background:#fff;max-width:640px;width:100%;padding:28px;border-radius:18px;box-shadow:0 12px 35px rgba(70,40,140,.15)}h1{margin-top:0;color:#6d28d9}textarea{width:100%;min-height:130px;padding:12px;border:1px solid #ddd6fe;border-radius:10px;font-size:1rem;box-sizing:border-box}.row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button{padding:10px 14px;border:0;border-radius:999px;background:#ede9fe;color:#4c1d95;cursor:pointer;font-weight:650}button:hover{background:#ddd6fe}#copy{background:#7c3aed;color:#fff}#status{color:#15803d;min-height:1.4em}</style></head>
+<body><main>
+<h1>Aa Text Case Converter</h1><p>Paste text, choose a case, then copy the result. Nothing leaves your browser.</p>
+<textarea id="text" aria-label="Text to convert">the quick brown fox jumps over the lazy dog</textarea>
+<div class="row">
+<button data-case="upper">UPPERCASE</button><button data-case="lower">lowercase</button><button data-case="title">Title Case</button><button data-case="sentence">Sentence case</button><button data-case="camel">camelCase</button><button data-case="snake">snake_case</button><button data-case="kebab">kebab-case</button>
+</div><button id="copy">Copy result</button><p id="status" aria-live="polite"></p>
+</main><script>
+const box=document.getElementById('text'),status=document.getElementById('status');
+const words=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
+const fn={upper:s=>s.toUpperCase(),lower:s=>s.toLowerCase(),title:s=>s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()),sentence:s=>s.toLowerCase().replace(/(^\s*\w|[.!?]\s+\w)/g,c=>c.toUpperCase()),camel:s=>words(s).map((w,i)=>i?cap(w):w).join(''),snake:s=>words(s).join('_'),kebab:s=>words(s).join('-')};
+document.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{box.value=fn[b.dataset.case](box.value);status.textContent='';}));
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(box.value);status.textContent='Copied to clipboard.';}catch(e){box.select();status.textContent='Text selected — press Ctrl+C to copy.';}});
+</script></body></html>
